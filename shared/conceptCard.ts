@@ -42,7 +42,8 @@ export const CONCEPT_CARD = {
     'If array[mid] === target, the target is found at mid.',
     'If array[mid] < target, discard the left half by setting low = mid + 1.',
     'If array[mid] > target, discard the right half by setting high = mid - 1.',
-    'Repeat while low <= high.',
+    'Repeat while low <= high. If low > high, the target is not present.',
+    'Time complexity is O(log n) and iterative auxiliary space is O(1). Assumes sorted ascending distinct elements.',
   ] as const,
   evaluationCheckpoints: [
     'Correct mid index sequence: 4, 6, 5',

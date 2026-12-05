@@ -51,8 +51,8 @@ export function analyzeLearnerAnswer(
 
   // Check mid sequence 4 -> 6 -> 5 (or values 23 -> 38 -> 31)
   const hasMidSequence465 =
-    /\b4\b[\s\S]{0,60}\b6\b[\s\S]{0,60}\b5\b/.test(trimmed) ||
-    (/\b23\b[\s\S]{0,60}\b38\b[\s\S]{0,60}\b31\b/.test(trimmed) &&
+    /\b4\b[\s\S]{0,160}\b6\b[\s\S]{0,160}\b5\b/.test(trimmed) ||
+    (/\b23\b[\s\S]{0,160}\b38\b[\s\S]{0,160}\b31\b/.test(trimmed) &&
       /\b(mid|middle|index)\b/i.test(trimmed));
 
   const hasLowUpdate5 =
@@ -70,7 +70,7 @@ export function analyzeLearnerAnswer(
     /\b5\b(?=[\s\S]{0,25}\b(found|final|target)\b)/i.test(trimmed);
 
   const hasThreeMidsCount =
-    /\b(3|three)\s+(middle|mid|mids|elements?|steps?|iterations?|checks?|probes?|inspected)\b/i.test(
+    /\b(3|three)\s+(middle|mid|mids|elements?|steps?|iterations?|checks?|probes?|comparisons?|inspected)\b/i.test(
       trimmed
     ) || /\binspect(ed|ing)?\s+(3|three)\b/i.test(trimmed);
 
