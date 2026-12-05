@@ -50,7 +50,7 @@ export function App() {
                   className="brand-logo"
                 />
               </h1>
-              <p className="app-subtitle">Your AI Learning Companion — Binary Search</p>
+              <p className="app-subtitle">Your AI Companion &amp; Tutor — Binary Search</p>
             </div>
             <div className="header-controls">
               <StatusBar state={runState} />
