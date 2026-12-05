@@ -7,7 +7,7 @@ const envSchema = z.object({
   STATE_SIGNING_SECRET: z.string().optional(),
   TUTOR_PROVIDER: z.enum(['gemini', 'mock']).default('gemini'),
   ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://localhost:3000'),
-  GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(12000),
+  GEMINI_TIMEOUT_MS: z.coerce.number().int().positive().default(8500),
   VERCEL_URL: z.string().optional(),
 });
 

@@ -75,7 +75,8 @@ export class GeminiProvider implements TutorProvider {
         {
           retries: 1,
           baseDelayMs: 300,
-          shouldRetry: (err) => err instanceof ProviderError && err.statusCode >= 500,
+          shouldRetry: (err) =>
+          err instanceof ProviderError && (err.statusCode >= 500 || err.statusCode === 429),
         }
       );
     } catch (error) {
