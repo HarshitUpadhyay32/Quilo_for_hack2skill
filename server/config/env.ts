@@ -3,7 +3,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   GEMINI_API_KEY: z.string().optional(),
-  GEMINI_MODEL: z.string().min(1).default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().min(1).default('gemini-3.5-flash-lite'),
   STATE_SIGNING_SECRET: z.string().optional(),
   TUTOR_PROVIDER: z.enum(['gemini', 'mock']).default('gemini'),
   ALLOWED_ORIGINS: z.string().default('http://localhost:5173,http://localhost:3000'),

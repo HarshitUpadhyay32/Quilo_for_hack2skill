@@ -69,23 +69,35 @@ export class GeminiProvider implements TutorProvider {
       throw new ProviderError('Missing GEMINI_API_KEY', 500);
     }
 
-    return withRetry(
-      () => this.callOnce(prompt),
-      {
-        retries: 1,
-        baseDelayMs: 300,
-        shouldRetry: (err) => err instanceof ProviderError && err.statusCode >= 500,
+    try {
+      return await withRetry(
+        () => this.callOnce(prompt, this.config.model),
+        {
+          retries: 1,
+          baseDelayMs: 300,
+          shouldRetry: (err) => err instanceof ProviderError && err.statusCode >= 500,
+        }
+      );
+    } catch (error) {
+      const fallbackModel = 'gemini-3.5-flash-lite';
+      if (
+        error instanceof ProviderError &&
+        error.statusCode === 404 &&
+        this.config.model !== fallbackModel
+      ) {
+        return this.callOnce(prompt, fallbackModel);
       }
-    );
+      throw error;
+    }
   }
 
-  private async callOnce(prompt: BuiltPrompt): Promise<TutorModelOutput> {
+  private async callOnce(prompt: BuiltPrompt, model: string): Promise<TutorModelOutput> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.config.timeoutMs);
 
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        this.config.model
+        model
       )}:generateContent?key=${encodeURIComponent(this.config.apiKey)}`;
 
       const res = await fetch(url, {
