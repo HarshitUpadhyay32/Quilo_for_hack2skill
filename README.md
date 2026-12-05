@@ -16,6 +16,12 @@
 
 ---
 
+## Chosen Vertical
+
+**The AI Learning Companion ("Teach, Don't Tell") — Binary Search**
+
+---
+
 ## 150-Word Project Description
 
 **QUILO (Teach, Don't Tell)** is a Socratic AI learning companion that guides learners through tracing **Binary Search** on `[3, 8, 12, 17, 23, 31, 38, 42, 56]` for target `31` without giving away the answer prematurely. Built with React 18, TypeScript (strict), and Node 20 serverless functions on Vercel, it enforces a strict division of labor between deterministic server code and the Gemini API (`gemini-3.5-flash-lite`). Pure domain rules in `shared/rules.ts` and HMAC-SHA256 signed state tokens enforce a maximum of 3 learner turns, 2 progressive hints, and 1 neutral clarifying question per run, alongside deterministic Show Solution detection and code-assigned understanding labels (`Demonstrated Understanding`, `Developing`, `Getting Started`). Gemini classifies misconceptions and crafts tailored Socratic responses validated by Zod and `leakGuard`, with a labelled fallback mode if the provider fails. The app stores zero learner data and targets WCAG 2.1 AA accessibility across mobile and desktop.
@@ -138,6 +144,12 @@ docs/                ARCHITECTURE, REQUIREMENTS, PROMPTS, SECURITY, TESTING, DEC
 ```
 
 ---
+
+## Assumptions Made
+
+- **Single Concept Card Scope:** All tutoring interactions are scoped strictly to the Binary Search Concept Card (`[3, 8, 12, 17, 23, 31, 38, 42, 56]`, target `31`, distinct ascending elements, zero-based indexing).
+- **Stateless Privacy Model:** No learner text or personal data is persisted; active run state is carried in an HMAC-SHA256 signed token.
+- **Per-Instance Rate Limiting:** In-memory rate limiting (`server/middleware/rateLimit.ts`) is enforced per serverless instance rather than globally across instances (see [docs/TECH_DEBT.md](docs/TECH_DEBT.md)).
 
 ## Known Limitations
 
