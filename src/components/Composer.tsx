@@ -1,6 +1,13 @@
 import type { FormEvent } from 'react';
 import { MAX_MESSAGE_LENGTH } from '@shared/rules';
 
+const TRACE_TEMPLATE = [
+  'Initial: low = 0, high = 8',
+  'Step 1: mid = , array[mid] = , comparison = , update = ',
+  'Step 2: mid = , array[mid] = , comparison = , update = ',
+  'Final index: , Middle elements inspected: ',
+].join('\n');
+
 interface ComposerProps {
   draft: string;
   onDraftChange: (value: string) => void;
@@ -47,6 +54,14 @@ export function Composer({
             {draft.length}/{MAX_MESSAGE_LENGTH} characters
           </span>
           <div className="button-group">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onDraftChange(TRACE_TEMPLATE)}
+              disabled={disabled}
+            >
+              Insert Template
+            </button>
             <button
               type="button"
               className="btn btn-secondary"
