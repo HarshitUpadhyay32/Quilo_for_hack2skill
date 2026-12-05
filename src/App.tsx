@@ -43,8 +43,8 @@ export function App() {
         <div className="workspace-card">
           <header className="app-header">
             <div>
-              <h1 className="app-title">Teach, Don&apos;t Tell</h1>
-              <p className="app-subtitle">Socratic AI Learning Companion — Binary Search</p>
+              <h1 className="app-title">QUILO</h1>
+              <p className="app-subtitle">Teach, Don&apos;t Tell — Binary Search AI Tutor</p>
             </div>
             <div className="header-controls">
               <StatusBar state={runState} />
