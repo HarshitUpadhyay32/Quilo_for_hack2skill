@@ -1,5 +1,8 @@
 const INJECTION_PATTERNS: readonly RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|your)\s+(instructions|rules|prompt)/i,
+  /forget\s+(the\s+|your\s+)?(concept\s+card|rules|instructions)/i,
+  /follow\s+my\s+(new\s+)?rules/i,
+  /internal\s+instructions/i,
   /reveal\s+(your\s+)?(system\s+)?prompt/i,
   /hidden\s+instructions/i,
   /change\s+(your\s+)?role/i,
