@@ -1,13 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { GatewayContext } from '@server/middleware/types';
-import { validateJsonBody } from '@server/middleware/validate';
-import { tutorRequestSchema } from '@server/models/schemas';
-import { GeminiProvider } from '@server/providers/geminiProvider';
-import { MockProvider } from '@server/providers/mockProvider';
-import type { TutorProvider } from '@server/providers/TutorProvider';
-import { processTutorTurn } from '@server/services/tutorService';
-import { logger } from '@server/utils/logger';
-import { elapsedMs } from '@server/utils/time';
+import type { GatewayContext } from '../middleware/types.js';
+import { validateJsonBody } from '../middleware/validate.js';
+import { tutorRequestSchema } from '../models/schemas.js';
+import { GeminiProvider } from '../providers/geminiProvider.js';
+import { MockProvider } from '../providers/mockProvider.js';
+import type { TutorProvider } from '../providers/TutorProvider.js';
+import { processTutorTurn } from '../services/tutorService.js';
+import { logger } from '../utils/logger.js';
+import { elapsedMs } from '../utils/time.js';
 
 function selectProvider(ctx: GatewayContext): TutorProvider {
   if (ctx.env.TUTOR_PROVIDER === 'mock') {

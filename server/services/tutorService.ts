@@ -1,25 +1,25 @@
-import { CONCEPT_CARD } from '@shared/conceptCard';
-import { DEFAULT_EXTENSION_NEXT_STEP } from '@shared/labels';
+import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import { DEFAULT_EXTENSION_NEXT_STEP } from '../../shared/labels.js';
 import {
   applyTurnTransition,
   computeAllowedAction,
   isModelActionValid,
   toPublicRunState,
   type TurnStepKind,
-} from '@shared/rules';
+} from '../../shared/rules.js';
 import type {
   AllowedAction,
   RunState,
   TutorApiResponse,
   TutorModelOutput,
-} from '@shared/types';
-import type { TutorProvider } from '@server/providers/TutorProvider';
-import { sanitizeLearnerMessage } from '@server/utils/sanitize';
-import { analyzeLearnerAnswer, type AnswerCheckFindings } from './answerChecker';
-import { buildFallbackResponse } from './fallbackTutor';
-import { checkForLeakage } from './leakGuard';
-import { buildTutorPrompt } from './promptBuilder';
-import { signStateToken, verifyStateToken } from './stateTokenService';
+} from '../../shared/types.js';
+import type { TutorProvider } from '../providers/TutorProvider.js';
+import { sanitizeLearnerMessage } from '../utils/sanitize.js';
+import { analyzeLearnerAnswer, type AnswerCheckFindings } from './answerChecker.js';
+import { buildFallbackResponse } from './fallbackTutor.js';
+import { checkForLeakage } from './leakGuard.js';
+import { buildTutorPrompt } from './promptBuilder.js';
+import { signStateToken, verifyStateToken } from './stateTokenService.js';
 
 export class RunCompletedError extends Error {
   constructor() {

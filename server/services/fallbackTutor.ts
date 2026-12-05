@@ -1,7 +1,7 @@
-import { CONCEPT_CARD } from '@shared/conceptCard';
-import { DEFAULT_EXTENSION_NEXT_STEP } from '@shared/labels';
-import type { AllowedAction, RunState, TutorModelOutput } from '@shared/types';
-import type { AnswerCheckFindings } from './answerChecker';
+import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import { DEFAULT_EXTENSION_NEXT_STEP } from '../../shared/labels.js';
+import type { AllowedAction, RunState, TutorModelOutput } from '../../shared/types.js';
+import type { AnswerCheckFindings } from './answerChecker.js';
 
 export function buildFallbackResponse(params: {
   state: RunState;

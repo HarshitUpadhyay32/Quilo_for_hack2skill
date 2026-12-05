@@ -1,5 +1,5 @@
 import type { VercelRequest } from '@vercel/node';
-import { HttpError, type GatewayContext } from './types';
+import { HttpError, type GatewayContext } from './types.js';
 
 export function checkOrigin(req: VercelRequest, ctx: GatewayContext): void {
   const originHeader = req.headers.origin;

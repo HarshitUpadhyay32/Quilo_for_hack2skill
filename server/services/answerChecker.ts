@@ -1,4 +1,4 @@
-import { isPromptInjection, isSolutionRequest } from '@shared/solutionRequest';
+import { isPromptInjection, isSolutionRequest } from '../../shared/solutionRequest.js';
 
 export interface AnswerCheckFindings {
   isEmpty: boolean;

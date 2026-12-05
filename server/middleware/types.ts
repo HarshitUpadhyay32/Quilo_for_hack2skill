@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { ServerEnv } from '@server/config/env';
+import type { ServerEnv } from '../config/env.js';
 
 export interface GatewayContext {
   requestId: string;

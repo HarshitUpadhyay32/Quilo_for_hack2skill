@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import { runStateSchema } from '@server/models/schemas';
-import type { RunState } from '@shared/types';
+import { runStateSchema } from '../models/schemas.js';
+import type { RunState } from '../../shared/types.js';
 
 export class InvalidStateTokenError extends Error {
   constructor(message = 'Invalid or tampered state token') {

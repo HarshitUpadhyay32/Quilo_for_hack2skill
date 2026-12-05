@@ -1,4 +1,4 @@
-import type { AllowedAction, RunState } from '@shared/types';
+import type { AllowedAction, RunState } from '../../shared/types.js';
 
 export interface LeakCheckResult {
   leaked: boolean;

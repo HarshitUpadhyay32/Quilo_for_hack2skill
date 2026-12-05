@@ -1,5 +1,5 @@
-import { handleNewRun } from '../server/controllers/newRunController';
-import { withGateway } from '../server/middleware/withGateway';
+import { handleNewRun } from '../server/controllers/newRunController.js';
+import { withGateway } from '../server/middleware/withGateway.js';
 
 export default withGateway(
   {

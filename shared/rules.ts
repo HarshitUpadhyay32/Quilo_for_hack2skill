@@ -1,5 +1,5 @@
-import { assignUnderstandingLabel } from './labels';
-import type { AllowedAction, PublicRunState, RunState } from './types';
+import { assignUnderstandingLabel } from './labels.js';
+import type { AllowedAction, PublicRunState, RunState } from './types.js';
 
 export const MAX_TURNS = 3;
 export const MAX_HINTS = 2;

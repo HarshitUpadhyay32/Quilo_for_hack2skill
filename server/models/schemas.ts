@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_HINTS, MAX_MESSAGE_LENGTH, MAX_TURNS } from '@shared/rules';
+import { MAX_HINTS, MAX_MESSAGE_LENGTH, MAX_TURNS } from '../../shared/rules.js';
 
 export const tutorRequestSchema = z
   .object({

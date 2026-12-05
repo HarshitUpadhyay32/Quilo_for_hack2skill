@@ -1,6 +1,6 @@
-import { CONCEPT_CARD } from '@shared/conceptCard';
-import type { AllowedAction, RunState } from '@shared/types';
-import type { AnswerCheckFindings } from './answerChecker';
+import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import type { AllowedAction, RunState } from '../../shared/types.js';
+import type { AnswerCheckFindings } from './answerChecker.js';
 
 export interface BuiltPrompt {
   systemInstruction: string;

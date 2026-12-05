@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { GatewayContext } from '@server/middleware/types';
-import { logger } from '@server/utils/logger';
-import { elapsedMs } from '@server/utils/time';
+import type { GatewayContext } from '../middleware/types.js';
+import { logger } from '../utils/logger.js';
+import { elapsedMs } from '../utils/time.js';
 
 export function handleHealth(
   _req: VercelRequest,

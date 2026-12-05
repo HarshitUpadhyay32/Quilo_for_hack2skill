@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { GatewayContext } from '@server/middleware/types';
-import { validateJsonBody } from '@server/middleware/validate';
-import { newRunRequestSchema } from '@server/models/schemas';
-import { signStateToken } from '@server/services/stateTokenService';
-import { logger } from '@server/utils/logger';
-import { elapsedMs } from '@server/utils/time';
-import { createInitialRunState, toPublicRunState } from '@shared/rules';
+import type { GatewayContext } from '../middleware/types.js';
+import { validateJsonBody } from '../middleware/validate.js';
+import { newRunRequestSchema } from '../models/schemas.js';
+import { signStateToken } from '../services/stateTokenService.js';
+import { logger } from '../utils/logger.js';
+import { elapsedMs } from '../utils/time.js';
+import { createInitialRunState, toPublicRunState } from '../../shared/rules.js';
 
 export function handleNewRun(
   req: VercelRequest,

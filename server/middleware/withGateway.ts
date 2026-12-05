@@ -1,14 +1,14 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getEnv } from '@server/config/env';
-import { nowMs } from '@server/utils/time';
-import { enforceBodyAndContentType } from './bodyLimit';
-import { handleGatewayError } from './errorHandler';
-import { enforceMethod } from './methodGuard';
-import { checkOrigin } from './originCheck';
-import { enforceRateLimit } from './rateLimit';
-import { applyRequestId } from './requestId';
-import { applySecurityHeaders } from './securityHeaders';
-import type { GatewayContext } from './types';
+import { getEnv } from '../config/env.js';
+import { nowMs } from '../utils/time.js';
+import { enforceBodyAndContentType } from './bodyLimit.js';
+import { handleGatewayError } from './errorHandler.js';
+import { enforceMethod } from './methodGuard.js';
+import { checkOrigin } from './originCheck.js';
+import { enforceRateLimit } from './rateLimit.js';
+import { applyRequestId } from './requestId.js';
+import { applySecurityHeaders } from './securityHeaders.js';
+import type { GatewayContext } from './types.js';
 
 export interface GatewayOptions {
   route: string;

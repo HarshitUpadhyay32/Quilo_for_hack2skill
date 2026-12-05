@@ -1,5 +1,5 @@
 import type { VercelRequest } from '@vercel/node';
-import { HttpError } from './types';
+import { HttpError } from './types.js';
 
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB
 

@@ -1,5 +1,5 @@
-import { handleHealth } from '../server/controllers/healthController';
-import { withGateway } from '../server/middleware/withGateway';
+import { handleHealth } from '../server/controllers/healthController.js';
+import { withGateway } from '../server/middleware/withGateway.js';
 
 export default withGateway(
   {

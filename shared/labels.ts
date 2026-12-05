@@ -1,4 +1,4 @@
-import type { UnderstandingLabel } from './types';
+import type { UnderstandingLabel } from './types.js';
 
 export const DEFAULT_EXTENSION_NEXT_STEP =
   'Try tracing binary search on [1, 4, 7, 10, 13] with absent target 6 to practice termination when low > high.';

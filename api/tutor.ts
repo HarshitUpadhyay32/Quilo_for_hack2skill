@@ -1,5 +1,5 @@
-import { createTutorController } from '../server/controllers/tutorController';
-import { withGateway } from '../server/middleware/withGateway';
+import { createTutorController } from '../server/controllers/tutorController.js';
+import { withGateway } from '../server/middleware/withGateway.js';
 
 export default withGateway(
   {

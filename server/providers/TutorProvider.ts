@@ -1,5 +1,5 @@
-import type { TutorModelOutput } from '@shared/types';
-import type { BuiltPrompt } from '@server/services/promptBuilder';
+import type { TutorModelOutput } from '../../shared/types.js';
+import type { BuiltPrompt } from '../services/promptBuilder.js';
 
 export interface TutorProvider {
   readonly name: string;

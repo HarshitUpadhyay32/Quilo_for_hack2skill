@@ -1,9 +1,9 @@
 import type { VercelResponse } from '@vercel/node';
-import { InvalidStateTokenError } from '@server/services/stateTokenService';
-import { RunCompletedError } from '@server/services/tutorService';
-import { logger } from '@server/utils/logger';
-import { elapsedMs } from '@server/utils/time';
-import { HttpError, type GatewayContext } from './types';
+import { InvalidStateTokenError } from '../services/stateTokenService.js';
+import { RunCompletedError } from '../services/tutorService.js';
+import { logger } from '../utils/logger.js';
+import { elapsedMs } from '../utils/time.js';
+import { HttpError, type GatewayContext } from './types.js';
 
 export function handleGatewayError(
   error: unknown,

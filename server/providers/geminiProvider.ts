@@ -1,8 +1,8 @@
-import { tutorModelOutputSchema } from '@server/models/schemas';
-import type { BuiltPrompt } from '@server/services/promptBuilder';
-import { withRetry } from '@server/utils/retry';
-import type { TutorModelOutput } from '@shared/types';
-import type { TutorProvider } from './TutorProvider';
+import { tutorModelOutputSchema } from '../models/schemas.js';
+import type { BuiltPrompt } from '../services/promptBuilder.js';
+import { withRetry } from '../utils/retry.js';
+import type { TutorModelOutput } from '../../shared/types.js';
+import type { TutorProvider } from './TutorProvider.js';
 
 export class ProviderError extends Error {
   readonly statusCode: number;

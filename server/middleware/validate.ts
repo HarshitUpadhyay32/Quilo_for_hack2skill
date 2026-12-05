@@ -1,6 +1,6 @@
 import type { VercelRequest } from '@vercel/node';
 import type { ZodType } from 'zod';
-import { HttpError } from './types';
+import { HttpError } from './types.js';
 
 export function validateJsonBody<T>(req: VercelRequest, schema: ZodType<T>): T {
   let rawBody: unknown = req.body;

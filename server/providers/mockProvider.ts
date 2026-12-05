@@ -1,8 +1,8 @@
-import { CONCEPT_CARD } from '@shared/conceptCard';
-import { DEFAULT_EXTENSION_NEXT_STEP } from '@shared/labels';
-import type { BuiltPrompt } from '@server/services/promptBuilder';
-import type { AllowedAction, TutorModelOutput } from '@shared/types';
-import type { TutorProvider } from './TutorProvider';
+import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import { DEFAULT_EXTENSION_NEXT_STEP } from '../../shared/labels.js';
+import type { BuiltPrompt } from '../services/promptBuilder.js';
+import type { AllowedAction, TutorModelOutput } from '../../shared/types.js';
+import type { TutorProvider } from './TutorProvider.js';
 
 function extractAllowedAction(userPrompt: string): AllowedAction {
   const match = userPrompt.match(/ALLOWED_ACTION:\s*(ASSESS_ONLY|CLARIFY_OR_HINT1|HINT2|REVEAL|REDIRECT)/);

@@ -1,5 +1,5 @@
 import type { VercelRequest } from '@vercel/node';
-import { HttpError } from './types';
+import { HttpError } from './types.js';
 
 interface RateBucket {
   count: number;

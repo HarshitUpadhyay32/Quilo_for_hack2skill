@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { GatewayContext } from './types';
+import type { GatewayContext } from './types.js';
 
 export function applyRequestId(
   req: VercelRequest,

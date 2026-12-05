@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { HttpError } from './types';
+import { HttpError } from './types.js';
 
 export function enforceMethod(
   req: VercelRequest,

@@ -1,4 +1,4 @@
-import type { ReferenceStep } from './types';
+import type { ReferenceStep } from './types.js';
 
 export const CONCEPT_CARD = {
   topic: 'Binary Search',
