@@ -43,6 +43,7 @@ body {
   background-color: var(--outer-bg);
   color: var(--text-dark);
   padding: 1rem;
+  overflow-x: hidden;
 }
 
 :focus-visible {
@@ -288,21 +289,22 @@ body {
 }
 
 .scratchpad-control input {
-  width: 58px;
-  min-height: 36px;
+  width: 62px;
+  min-height: 44px;
   padding: 0.25rem 0.4rem;
   border-radius: 8px;
   border: 1px solid var(--border-light);
   background-color: var(--panel-light);
   color: var(--text-dark);
   font: inherit;
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .scratchpad-reset {
-  min-height: 36px;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.82rem;
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
 }
 
 /* Banners */
@@ -405,6 +407,7 @@ body {
   background-color: var(--panel-subtle);
   color: var(--text-dark);
   font: inherit;
+  font-size: 1rem;
   resize: vertical;
 }
 
@@ -728,9 +731,57 @@ body {
     grid-template-columns: 1fr;
     border-radius: 16px;
     padding: 8px;
+    gap: 10px;
+  }
+
+  .workspace-card {
+    padding: 0.9rem;
+    border-radius: 14px;
+  }
+
+  .brand-logo {
+    height: 62px;
+  }
+
+  .header-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .status-bar {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .problem-card {
+    position: static;
+  }
+
+  .array-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  }
+
+  .composer-actions .button-group {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .dark-stats-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .composer-actions .button-group {
+    flex-direction: column;
+  }
+
+  .composer-actions .button-group .btn {
+    width: 100%;
+  }
+
+  .header-controls .btn {
+    width: 100%;
   }
 }
