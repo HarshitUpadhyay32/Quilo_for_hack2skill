@@ -43,15 +43,14 @@ export function App() {
         <div className="workspace-card">
           <header className="app-header">
             <div className="brand-lockup">
-              <img
-                src="/quilo-logo.png"
-                alt="QUILO — Teach, Don't Tell"
-                className="brand-logo"
-              />
-              <div>
-                <h1 className="app-title">QUILO</h1>
-                <p className="app-subtitle">Teach, Don&apos;t Tell — Binary Search AI Tutor</p>
-              </div>
+              <h1 className="brand-heading">
+                <img
+                  src="/quilo-logo.png"
+                  alt="QUILO — Teach, Don't Tell"
+                  className="brand-logo"
+                />
+              </h1>
+              <p className="app-subtitle">Your AI Learning Companion — Binary Search</p>
             </div>
             <div className="header-controls">
               <StatusBar state={runState} />
