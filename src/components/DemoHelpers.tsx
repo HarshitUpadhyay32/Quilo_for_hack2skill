@@ -7,7 +7,7 @@ interface DemoHelpersProps {
 
 export function DemoHelpers({ onPrefill, disabled }: DemoHelpersProps) {
   return (
-    <details className="card demo-helpers">
+    <details className="demo-helpers">
       <summary>Demo helpers (prefill sample answers)</summary>
       <p className="app-subtitle">
         Prefills the input box only. Submissions still go through the normal server flow and turn

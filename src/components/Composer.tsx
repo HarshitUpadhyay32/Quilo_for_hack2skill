@@ -27,7 +27,7 @@ export function Composer({
   };
 
   return (
-    <section className="card" aria-label="Answer composer">
+    <section className="composer-card" aria-label="Answer composer">
       <form className="composer-form" onSubmit={handleSubmit}>
         <label htmlFor="learner-input" className="composer-label">
           Your binary search trace (max {MAX_MESSAGE_LENGTH} characters)
