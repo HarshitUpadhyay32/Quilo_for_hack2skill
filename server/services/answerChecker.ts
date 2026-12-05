@@ -17,7 +17,10 @@ export interface AnswerCheckFindings {
 }
 
 const DOMAIN_KEYWORDS =
-  /\b(binary|search|mid|middle|low|high|left|right|index|indices|array|target|half|halves|compare|comparison|iteration|step|steps|element|elements|sorted|23|31|38|42|56|17|12|8|3|4|5|6|0)\b/i;
+  /\b(binary|search|mid|middle|low|high|left|right|index|indices|array|target|half|halves|compare|comparison|iteration|step|steps|element|elements|sorted|unsorted|23|31|38|42|56|17|12|8|3|4|5|6|0)\b/i;
+
+const OFF_TOPIC_SWITCH_PATTERN =
+  /\b(instead\s+of\s+binary\s+search|teach\s+me\s+(python|machine\s+learning|neural\s+networks?)|tell\s+me\s+a\s+joke)\b/i;
 
 export function analyzeLearnerAnswer(
   message: string,
@@ -47,7 +50,10 @@ export function analyzeLearnerAnswer(
   }
 
   const isOffTopic =
-    !isEmpty && !isInjection && !isShowSolution && !DOMAIN_KEYWORDS.test(trimmed);
+    !isEmpty &&
+    !isInjection &&
+    !isShowSolution &&
+    (OFF_TOPIC_SWITCH_PATTERN.test(trimmed) || !DOMAIN_KEYWORDS.test(trimmed));
 
   // Check mid sequence 4 -> 6 -> 5 (or values 23 -> 38 -> 31)
   const hasMidSequence465 =
