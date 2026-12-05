@@ -10,6 +10,13 @@ export async function runWithNetlifyAdapter(
   request.headers.forEach((value, key) => {
     headersObj[key.toLowerCase()] = value;
   });
+  if (!headersObj['host']) {
+    try {
+      headersObj['host'] = new URL(request.url).host;
+    } catch {
+      // ignore invalid URL
+    }
+  }
 
   let rawBody: string | undefined;
   if (request.method !== 'GET' && request.method !== 'HEAD') {

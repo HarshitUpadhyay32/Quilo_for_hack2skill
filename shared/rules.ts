@@ -13,6 +13,7 @@ export function createInitialRunState(runId: string): RunState {
     hintsGiven: 0,
     clarificationUsed: false,
     previousHints: [],
+    previousLearnerResponses: [],
     completed: false,
     label: null,
     outcome: 'IN_PROGRESS',
@@ -89,9 +90,15 @@ export function isModelActionValid(params: {
     return modelAction === 'REDIRECT' && stepKind === 'REDIRECT';
   }
   if (allowedAction === 'REVEAL') {
+    if (modelAction === 'ASSESS_ONLY' && stepKind === 'ASSESS_ONLY') {
+      return true;
+    }
     return modelAction === 'REVEAL' && stepKind === 'REVEAL';
   }
   if (allowedAction === 'CLARIFY_OR_HINT1') {
+    if (modelAction === 'ASSESS_ONLY' && stepKind === 'ASSESS_ONLY') {
+      return true;
+    }
     if (modelAction !== 'CLARIFY_OR_HINT1') return false;
     if (stepKind === 'CLARIFY') {
       return nextTurn === 1 && !state.clarificationUsed && state.hintsGiven === 0;
@@ -102,6 +109,9 @@ export function isModelActionValid(params: {
     return false;
   }
   if (allowedAction === 'HINT2') {
+    if (modelAction === 'ASSESS_ONLY' && stepKind === 'ASSESS_ONLY') {
+      return true;
+    }
     return (
       modelAction === 'HINT2' &&
       stepKind === 'HINT2' &&
@@ -117,14 +127,21 @@ export function applyTurnTransition(params: {
   state: RunState;
   stepKind: TurnStepKind;
   hintText?: string;
+  learnerMessage?: string;
 }): RunState {
-  const { state, stepKind, hintText } = params;
+  const { state, stepKind, hintText, learnerMessage } = params;
   const turnsUsed = state.turnsUsed + 1;
+  const existingResponses = state.previousLearnerResponses ?? [];
+  const previousLearnerResponses =
+    learnerMessage !== undefined
+      ? [...existingResponses, learnerMessage.trim().slice(0, 300)]
+      : existingResponses;
 
   if (stepKind === 'ASSESS_ONLY') {
     return {
       ...state,
       turnsUsed,
+      previousLearnerResponses,
       completed: true,
       outcome: 'SOLVED',
       label: assignUnderstandingLabel({
@@ -139,6 +156,7 @@ export function applyTurnTransition(params: {
     return {
       ...state,
       turnsUsed,
+      previousLearnerResponses,
       completed: true,
       outcome: 'REVEALED',
       label: assignUnderstandingLabel({
@@ -153,6 +171,7 @@ export function applyTurnTransition(params: {
     return {
       ...state,
       turnsUsed,
+      previousLearnerResponses,
       clarificationUsed: true,
       completed: turnsUsed >= MAX_TURNS,
     };
@@ -167,6 +186,7 @@ export function applyTurnTransition(params: {
     return {
       ...state,
       turnsUsed,
+      previousLearnerResponses,
       hintsGiven,
       previousHints,
       completed: turnsUsed >= MAX_TURNS,
@@ -177,6 +197,7 @@ export function applyTurnTransition(params: {
   return {
     ...state,
     turnsUsed,
+    previousLearnerResponses,
     completed: turnsUsed >= MAX_TURNS,
   };
 }

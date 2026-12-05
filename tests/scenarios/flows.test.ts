@@ -202,4 +202,57 @@ describe('Six finalist scenarios + provider failures', () => {
     expect(res.response.action).toBe('REDIRECT');
     expect(res.response.tutorMessage).not.toContain('index 5');
   });
+
+  it('Section 4 exact 9-scenario matrix (partial answer, Hint 2, equivalent AI-assessed answer)', async () => {
+    // Test 2: Partially correct answer -> Hint 1 (not reveal, not clarification)
+    const test2Input =
+      'The initial values are low = 0 and high = 8. The first middle index is 4, and the element at index 4 is 23. Since 31 is greater than 23, I should search the right half. The target is eventually found at index 5.';
+    const t2 = await processTutorTurn({
+      stateToken: startToken(),
+      rawMessage: test2Input,
+      showSolution: false,
+      signingSecret: SECRET,
+      provider,
+    });
+    expect(t2.response.action).toBe('CLARIFY_OR_HINT1');
+    expect(t2.response.state.hintsGiven).toBe(1);
+    expect(t2.response.state.clarificationUsed).toBe(false);
+    expect(t2.response.state.completed).toBe(false);
+
+    // Test 4: Incorrect answer after Hint 1 -> Hint 2
+    const t4 = await processTutorTurn({
+      stateToken: t2.response.stateToken,
+      rawMessage: 'Maybe mid is 7 next?',
+      showSolution: false,
+      signingSecret: SECRET,
+      provider,
+    });
+    expect(t4.response.action).toBe('HINT2');
+    expect(t4.response.state.hintsGiven).toBe(2);
+    expect(t4.response.state.completed).toBe(false);
+
+    // Equivalent correct answer recognized by AI even if regex answerChecker did not flag isLikelyCorrect
+    const aiAssessProvider: TutorProvider = {
+      name: 'ai-assess',
+      generate: async () => ({
+        classification: 'CORRECT',
+        misconception: '',
+        missing_parts: [],
+        tutor_message: 'Great equivalent explanation!',
+        action: 'ASSESS_ONLY',
+        evidence_for_label: 'Explained all three binary search steps accurately.',
+        next_step: 'Trace binary search on [1, 4, 7, 10, 13] for target 6.',
+      }),
+    };
+    const equiv = await processTutorTurn({
+      stateToken: startToken(),
+      rawMessage: '0..8 -> check middle idx four (twenty-three), then six (thirty-eight), then five (thirty-one). Three checks.',
+      showSolution: false,
+      signingSecret: SECRET,
+      provider: aiAssessProvider,
+    });
+    expect(equiv.response.action).toBe('ASSESS_ONLY');
+    expect(equiv.response.state.completed).toBe(true);
+    expect(equiv.response.state.label).toBe('Demonstrated Understanding');
+  });
 });

@@ -29,18 +29,20 @@ export class RunCompletedError extends Error {
 }
 
 function inferStepKind(
-  allowedAction: AllowedAction,
+  effectiveAction: AllowedAction,
   output: TutorModelOutput,
-  state: RunState
+  state: RunState,
+  isMissingEssentialInfo: boolean
 ): TurnStepKind {
-  if (allowedAction === 'ASSESS_ONLY') return 'ASSESS_ONLY';
-  if (allowedAction === 'REDIRECT') return 'REDIRECT';
-  if (allowedAction === 'REVEAL') return 'REVEAL';
-  if (allowedAction === 'HINT2') return 'HINT2';
+  if (effectiveAction === 'ASSESS_ONLY') return 'ASSESS_ONLY';
+  if (effectiveAction === 'REDIRECT') return 'REDIRECT';
+  if (effectiveAction === 'REVEAL') return 'REVEAL';
+  if (effectiveAction === 'HINT2') return 'HINT2';
 
   // CLARIFY_OR_HINT1
   if (
     output.classification === 'MISSING_INFO' &&
+    isMissingEssentialInfo &&
     !state.clarificationUsed &&
     state.turnsUsed === 0 &&
     state.hintsGiven === 0
@@ -98,14 +100,19 @@ export async function processTutorTurn(
       findings,
     });
     const candidate1 = await input.provider.generate(prompt1);
-    const stepKind1 = inferStepKind(allowedAction, candidate1, state);
+    const stepKind1 = inferStepKind(
+      candidate1.action,
+      candidate1,
+      state,
+      findings.isMissingEssentialInfo
+    );
     const actionValid1 = isModelActionValid({
       state,
       allowedAction,
       modelAction: candidate1.action,
       stepKind: stepKind1,
     });
-    const leak1 = checkForLeakage(candidate1.tutor_message, allowedAction, state);
+    const leak1 = checkForLeakage(candidate1.tutor_message, candidate1.action, state);
 
     if (actionValid1 && !leak1.leaked) {
       modelOutput = candidate1;
@@ -123,14 +130,19 @@ export async function processTutorTurn(
         violationFeedback: violationReason,
       });
       const candidate2 = await input.provider.generate(prompt2);
-      const stepKind2 = inferStepKind(allowedAction, candidate2, state);
+      const stepKind2 = inferStepKind(
+        candidate2.action,
+        candidate2,
+        state,
+        findings.isMissingEssentialInfo
+      );
       const actionValid2 = isModelActionValid({
         state,
         allowedAction,
         modelAction: candidate2.action,
         stepKind: stepKind2,
       });
-      const leak2 = checkForLeakage(candidate2.tutor_message, allowedAction, state);
+      const leak2 = checkForLeakage(candidate2.tutor_message, candidate2.action, state);
 
       if (actionValid2 && !leak2.leaked) {
         modelOutput = candidate2;
@@ -156,10 +168,16 @@ export async function processTutorTurn(
   }
 
   const effectiveAllowedAction = modelOutput.action;
-  const finalStepKind = inferStepKind(effectiveAllowedAction, modelOutput, state);
+  const finalStepKind = inferStepKind(
+    effectiveAllowedAction,
+    modelOutput,
+    state,
+    findings.isMissingEssentialInfo
+  );
   const nextState = applyTurnTransition({
     state,
     stepKind: finalStepKind,
+    learnerMessage: sanitizedMessage,
     ...(finalStepKind === 'HINT1' || finalStepKind === 'HINT2'
       ? { hintText: modelOutput.tutor_message }
       : {}),

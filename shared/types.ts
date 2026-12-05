@@ -28,6 +28,7 @@ export interface RunState {
   hintsGiven: number;
   clarificationUsed: boolean;
   previousHints: string[];
+  previousLearnerResponses?: string[];
   completed: boolean;
   label: UnderstandingLabel | null;
   outcome: RunOutcome;

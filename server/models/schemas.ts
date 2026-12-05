@@ -17,6 +17,7 @@ export const runStateSchema = z.object({
   hintsGiven: z.number().int().min(0).max(MAX_HINTS),
   clarificationUsed: z.boolean(),
   previousHints: z.array(z.string()),
+  previousLearnerResponses: z.array(z.string()).default([]),
   completed: z.boolean(),
   label: z.enum(['Demonstrated Understanding', 'Developing', 'Getting Started']).nullable(),
   outcome: z.enum(['IN_PROGRESS', 'SOLVED', 'REVEALED']),
