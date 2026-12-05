@@ -141,6 +141,40 @@ body {
   gap: 0.5rem;
 }
 
+.page-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--panel-subtle);
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+}
+
+.page-tab {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted-dark);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-tab-active {
+  background-color: var(--frame-bg);
+  color: var(--text-light);
+}
+
+.multi-page-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
 /* Segmented status bar */
 .status-bar {
   display: inline-flex;

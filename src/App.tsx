@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ChatLog } from '@src/components/ChatLog';
 import { Composer } from '@src/components/Composer';
 import { DemoHelpers } from '@src/components/DemoHelpers';
@@ -9,6 +9,16 @@ import { useRun } from '@src/hooks/useRun';
 
 const SummaryCard = lazy(() => import('@src/components/SummaryCard'));
 const SolutionTable = lazy(() => import('@src/components/SolutionTable'));
+
+type PageId = 'tutor' | 'guide' | 'how-it-works';
+
+function readPageFromLocation(): PageId {
+  if (typeof window === 'undefined') return 'tutor';
+  const path = window.location.pathname.toLowerCase();
+  if (path === '/guide') return 'guide';
+  if (path === '/how-it-works') return 'how-it-works';
+  return 'tutor';
+}
 
 export function App() {
   const {
@@ -27,12 +37,33 @@ export function App() {
   } = useRun();
 
   const [draft, setDraft] = useState('');
+  const [activePage, setActivePage] = useState<PageId>(readPageFromLocation);
+
+  useEffect(() => {
+    const onPopState = () => setActivePage(readPageFromLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = (page: PageId) => {
+    setActivePage(page);
+    const targetPath = page === 'tutor' ? '/' : `/${page}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+  };
 
   const inputDisabled = isLoading || runState.completed || !hasToken;
 
   const handleStartNewRun = () => {
     setDraft('');
     void startNewRun();
+    navigateTo('tutor');
+  };
+
+  const handlePrefillAndOpenTutor = (text: string) => {
+    setDraft(text);
+    navigateTo('tutor');
   };
 
   const turnProgressPct = Math.round((runState.turnsUsed / runState.maxTurns) * 100);
@@ -52,8 +83,37 @@ export function App() {
               </h1>
               <p className="app-subtitle">Your AI Companion &amp; Tutor — Binary Search</p>
             </div>
+
             <div className="header-controls">
+              <nav className="page-tabs" aria-label="Primary pages">
+                <button
+                  type="button"
+                  className={`page-tab ${activePage === 'tutor' ? 'page-tab-active' : ''}`}
+                  aria-current={activePage === 'tutor' ? 'page' : undefined}
+                  onClick={() => navigateTo('tutor')}
+                >
+                  Tutor
+                </button>
+                <button
+                  type="button"
+                  className={`page-tab ${activePage === 'guide' ? 'page-tab-active' : ''}`}
+                  aria-current={activePage === 'guide' ? 'page' : undefined}
+                  onClick={() => navigateTo('guide')}
+                >
+                  Concept Guide
+                </button>
+                <button
+                  type="button"
+                  className={`page-tab ${activePage === 'how-it-works' ? 'page-tab-active' : ''}`}
+                  aria-current={activePage === 'how-it-works' ? 'page' : undefined}
+                  onClick={() => navigateTo('how-it-works')}
+                >
+                  How It Works
+                </button>
+              </nav>
+
               <StatusBar state={runState} />
+
               <button
                 type="button"
                 className="btn btn-accent"
@@ -65,57 +125,179 @@ export function App() {
             </div>
           </header>
 
-          <main style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <ProblemCard />
-            <FallbackBanner visible={fallbackMode} />
+          {activePage === 'tutor' && (
+            <main style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <ProblemCard />
+              <FallbackBanner visible={fallbackMode} />
 
-            {errorMessage && (
-              <div className="banner banner-error" role="alert">
-                <span>{errorMessage}</span>
-                {canRetry && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => void retryLastTurn()}
-                    disabled={isLoading}
-                  >
-                    Retry
-                  </button>
-                )}
+              {errorMessage && (
+                <div className="banner banner-error" role="alert">
+                  <span>{errorMessage}</span>
+                  {canRetry && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => void retryLastTurn()}
+                      disabled={isLoading}
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <ChatLog
+                messages={messages}
+                isLoading={isLoading}
+                isSummaryVisible={summary !== null}
+              />
+
+              {summary && (
+                <Suspense fallback={<div className="composer-card">Loading summary…</div>}>
+                  <SummaryCard
+                    summary={summary}
+                    onStartNewRun={handleStartNewRun}
+                    isLoading={isLoading}
+                  />
+                </Suspense>
+              )}
+
+              {solution && (
+                <Suspense fallback={<div className="composer-card">Loading solution table…</div>}>
+                  <SolutionTable steps={solution} />
+                </Suspense>
+              )}
+
+              <Composer
+                draft={draft}
+                onDraftChange={setDraft}
+                onSubmit={(msg) => void sendTurn(msg, false)}
+                onShowSolution={() => void sendTurn(draft, true)}
+                disabled={inputDisabled}
+                isLoading={isLoading}
+              />
+            </main>
+          )}
+
+          {activePage === 'guide' && (
+            <main className="multi-page-grid" aria-label="Binary Search Concept Guide">
+              <section className="pastel-card pastel-coral">
+                <span className="pastel-card-tag">Step Formula</span>
+                <h2 className="pastel-card-title">How Binary Search Works</h2>
+                <ul className="pastel-card-list">
+                  <li>Initialize inclusive bounds: low = 0, high = 8.</li>
+                  <li>Compute middle index: mid = floor((low + high) / 2).</li>
+                  <li>If array[mid] === target (31), the search succeeds.</li>
+                  <li>If array[mid] &lt; 31, discard left half: set low = mid + 1.</li>
+                  <li>If array[mid] &gt; 31, discard right half: set high = mid - 1.</li>
+                  <li>Repeat while low &lt;= high. Time: O(log n), Space: O(1).</li>
+                </ul>
+              </section>
+
+              <section className="pastel-card pastel-lavender">
+                <span className="pastel-card-tag">Checkpoints</span>
+                <h2 className="pastel-card-title">What Your Trace Should Include</h2>
+                <ul className="pastel-card-list">
+                  <li>Initial values of low and high (0 and 8).</li>
+                  <li>Every middle index (mid) and array[mid] checked in order.</li>
+                  <li>How low or high updates after each comparison.</li>
+                  <li>Final index where target 31 is located.</li>
+                  <li>Total number of middle elements inspected.</li>
+                </ul>
+              </section>
+
+              <section className="pastel-card pastel-cyan">
+                <span className="pastel-card-tag">Rubric</span>
+                <h2 className="pastel-card-title">Understanding Labels</h2>
+                <ul className="pastel-card-list">
+                  <li>
+                    <strong>Demonstrated Understanding:</strong> Correct before receiving any hint
+                    (clarifying questions do not lower your label).
+                  </li>
+                  <li>
+                    <strong>Developing:</strong> Correct after receiving 1 or 2 progressive hints.
+                  </li>
+                  <li>
+                    <strong>Getting Started:</strong> Required the worked reference solution.
+                  </li>
+                </ul>
+              </section>
+
+              <section className="pastel-card pastel-mint">
+                <span className="pastel-card-tag">Practice</span>
+                <h2 className="pastel-card-title">Try a Sample Answer</h2>
+                <p className="app-subtitle" style={{ color: '#111827' }}>
+                  Select a sample response to prefill the tutor composer and jump back to the
+                  interactive session.
+                </p>
+                <DemoHelpers onPrefill={handlePrefillAndOpenTutor} disabled={inputDisabled} />
+              </section>
+
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => navigateTo('tutor')}
+                >
+                  Go to Interactive Tutor
+                </button>
               </div>
-            )}
+            </main>
+          )}
 
-            <ChatLog
-              messages={messages}
-              isLoading={isLoading}
-              isSummaryVisible={summary !== null}
-            />
+          {activePage === 'how-it-works' && (
+            <main className="multi-page-grid" aria-label="How QUILO Works">
+              <section className="composer-card">
+                <h2 className="problem-title">Socratic 3-Turn Tutoring Flow</h2>
+                <ul className="pastel-card-list" style={{ marginTop: '0.5rem' }}>
+                  <li>
+                    <strong>Turn 1:</strong> If your trace is complete and accurate, QUILO
+                    immediately awards <em>Demonstrated Understanding</em>. If essential details are
+                    missing, QUILO may ask 1 neutral clarifying question; otherwise it gives{' '}
+                    <strong>Hint 1</strong>.
+                  </li>
+                  <li>
+                    <strong>Turn 2:</strong> Correct traces earn <em>Developing</em> (or{' '}
+                    <em>Demonstrated Understanding</em> if no hints were given). Incomplete traces
+                    receive <strong>Hint 2</strong> (or Hint 1 if Turn 1 was a clarification).
+                  </li>
+                  <li>
+                    <strong>Turn 3:</strong> Final opportunity to solve. If still incomplete, QUILO
+                    reveals the worked trace table and assigns <em>Getting Started</em> with a
+                    personalized next step.
+                  </li>
+                </ul>
+              </section>
 
-            {summary && (
-              <Suspense fallback={<div className="composer-card">Loading summary…</div>}>
-                <SummaryCard
-                  summary={summary}
-                  onStartNewRun={handleStartNewRun}
-                  isLoading={isLoading}
-                />
-              </Suspense>
-            )}
+              <section className="composer-card">
+                <h2 className="problem-title">Guardrails, Privacy &amp; Limits</h2>
+                <ul className="pastel-card-list" style={{ marginTop: '0.5rem' }}>
+                  <li>
+                    <strong>Server-Enforced Limits:</strong> Max 3 turns, 2 hints, and 1
+                    clarifying question are enforced in signed server state.
+                  </li>
+                  <li>
+                    <strong>Show Solution:</strong> Reveals the worked trace immediately, consumes
+                    the current turn, and ends the run.
+                  </li>
+                  <li>
+                    <strong>Zero Persistence:</strong> Learner messages are never stored in a
+                    database or logged.
+                  </li>
+                </ul>
+              </section>
 
-            {solution && (
-              <Suspense fallback={<div className="composer-card">Loading solution table…</div>}>
-                <SolutionTable steps={solution} />
-              </Suspense>
-            )}
-
-            <Composer
-              draft={draft}
-              onDraftChange={setDraft}
-              onSubmit={(msg) => void sendTurn(msg, false)}
-              onShowSolution={() => void sendTurn(draft, true)}
-              disabled={inputDisabled}
-              isLoading={isLoading}
-            />
-          </main>
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => navigateTo('tutor')}
+                >
+                  Start Practicing Binary Search
+                </button>
+              </div>
+            </main>
+          )}
         </div>
 
         <section className="dark-stats-grid" aria-label="Session telemetry">
@@ -199,7 +381,7 @@ export function App() {
         </section>
 
         <div className="pastel-card pastel-mint">
-          <DemoHelpers onPrefill={setDraft} disabled={inputDisabled} />
+          <DemoHelpers onPrefill={handlePrefillAndOpenTutor} disabled={inputDisabled} />
         </div>
       </aside>
 
@@ -208,6 +390,24 @@ export function App() {
           Q
         </div>
         <div className="rail-actions">
+          <button
+            type="button"
+            className="rail-btn"
+            onClick={() => navigateTo('tutor')}
+            title="Tutor Page"
+            aria-label="Go to Tutor Page"
+          >
+            T
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            onClick={() => navigateTo('guide')}
+            title="Concept Guide Page"
+            aria-label="Go to Concept Guide Page"
+          >
+            G
+          </button>
           <button
             type="button"
             className="rail-btn"
