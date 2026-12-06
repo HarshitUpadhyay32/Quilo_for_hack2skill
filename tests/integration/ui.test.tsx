@@ -1,9 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import App from '@src/App';
 
 describe('App UI integration', () => {
-  it('renders Concept Card, StatusBar, and Composer after initializing a run', async () => {
+  it('renders Concept Card, StatusBar, 3D Quilo Bot, and interactive 3D array vault', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -29,6 +29,12 @@ describe('App UI integration', () => {
     expect(screen.getByText('Turn 0/3')).toBeInTheDocument();
     expect(screen.getByText('Hints 0/2')).toBeInTheDocument();
     expect(screen.getByText('Clarification unused')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Interact with 3D Quilo AI Tutor/i })).toBeInTheDocument();
+    expect(screen.getByText('Window: 9 elements')).toBeInTheDocument();
+
+    // Clicking index 5 sets LOW to 5, narrowing the 3D window from 9 to 4 elements
+    fireEvent.click(screen.getByRole('button', { name: /Index 5, value 31/i }));
+    expect(screen.getByText('Window: 4 elements')).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
