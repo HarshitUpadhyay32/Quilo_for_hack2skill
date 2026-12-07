@@ -59,7 +59,13 @@ export function App() {
 
   const handleStartNewRun = () => {
     setDraft('');
-    void startNewRun();
+    void startNewRun(runState.caseId);
+    navigateTo('tutor');
+  };
+
+  const handleSelectCase = (nextCaseId: typeof runState.caseId) => {
+    setDraft('');
+    void startNewRun(nextCaseId);
     navigateTo('tutor');
   };
 
@@ -135,7 +141,11 @@ export function App() {
 
             {activePage === 'tutor' && (
               <main style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <ProblemCard />
+                <ProblemCard
+                  caseId={runState.caseId}
+                  onSelectCase={handleSelectCase}
+                  disabled={isLoading}
+                />
                 <FallbackBanner visible={fallbackMode} />
 
                 {errorMessage && (
@@ -172,7 +182,7 @@ export function App() {
 
                 {solution && (
                   <Suspense fallback={<div className="composer-card">Loading solution table…</div>}>
-                    <SolutionTable steps={solution} />
+                    <SolutionTable steps={solution} caseId={runState.caseId} />
                   </Suspense>
                 )}
 

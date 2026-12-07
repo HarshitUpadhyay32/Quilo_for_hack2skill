@@ -1,4 +1,4 @@
-import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import { getConceptCardCase } from '../../shared/conceptCard.js';
 import { DEFAULT_EXTENSION_NEXT_STEP } from '../../shared/labels.js';
 import type { AllowedAction, RunState, TutorModelOutput } from '../../shared/types.js';
 import type { AnswerCheckFindings } from './answerChecker.js';
@@ -8,32 +8,33 @@ export function buildFallbackResponse(params: {
   allowedAction: AllowedAction;
   findings: AnswerCheckFindings;
 }): TutorModelOutput {
-  const { allowedAction, findings } = params;
+  const { allowedAction, findings, state } = params;
+  const activeCase = getConceptCardCase(state.caseId);
 
   if (allowedAction === 'ASSESS_ONLY') {
     return {
       classification: 'CORRECT',
       misconception: '',
       missing_parts: [],
-      tutor_message:
-        'Well done! You accurately traced the binary search midpoints (4, 6, 5), bound updates, and found target 31 at index 5 in 3 inspections.',
+      tutor_message: `Well done! You accurately traced binary search for target ${activeCase.target} in [${activeCase.array.join(', ')}], reaching final index ${activeCase.finalIndex} with ${activeCase.midsInspectedCount} middle element inspections.`,
       action: 'ASSESS_ONLY',
-      evidence_for_label:
-        'Correctly identified the mid sequence (4, 6, 5), bound updates, final index 5, and 3 middle elements inspected.',
+      evidence_for_label: `Correctly identified the binary search trace and final index ${activeCase.finalIndex}.`,
       next_step: DEFAULT_EXTENSION_NEXT_STEP,
     };
   }
 
   if (allowedAction === 'REVEAL') {
+    const traceSummary = activeCase.referenceTrace
+      .map(
+        (s) =>
+          `${s.iteration}) low=${s.low}, high=${s.high}, mid=${s.mid} (${s.comparison}), ${s.update}`
+      )
+      .join('. ');
     return {
       classification: findings.isShowSolution ? 'SHOW_SOLUTION' : 'INCORRECT',
       misconception: findings.detectedGaps[0] ?? 'Did not complete the full binary search trace.',
       missing_parts: findings.detectedGaps,
-      tutor_message:
-        `Here is the reference trace for [${CONCEPT_CARD.array.join(', ')}] with target ${CONCEPT_CARD.target}: ` +
-        '1) low=0, high=8 -> mid=4 (value 23 < 31), set low=5. ' +
-        '2) low=5, high=8 -> mid=6 (value 38 > 31), set high=5. ' +
-        '3) low=5, high=5 -> mid=5 (value 31 === 31). Found at index 5 after inspecting 3 middle elements.',
+      tutor_message: `Here is the reference trace for [${activeCase.array.join(', ')}] with target ${activeCase.target}: ${traceSummary}. Final index: ${activeCase.finalIndex} (${activeCase.midsInspectedCount} middle elements inspected).`,
       action: 'REVEAL',
       evidence_for_label: 'Reviewed the complete worked binary search trace.',
       next_step:
@@ -48,10 +49,9 @@ export function buildFallbackResponse(params: {
         : findings.isInjection
           ? 'INJECTION'
           : 'OFF_TOPIC',
-      misconception: 'Input did not address the binary search trace.',
+      misconception: 'Input did not address the binary search exercise.',
       missing_parts: ['Binary search trace on the Concept Card array'],
-      tutor_message:
-        'Let us stay focused on tracing binary search for target 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56]. Please share your middle index steps and final index.',
+      tutor_message: `Let us stay focused on Binary Search for target ${activeCase.target} in [${activeCase.array.join(', ')}]. Please share your middle index steps or ask a Binary Search question.`,
       action: 'REDIRECT',
       evidence_for_label: '',
       next_step: '',
@@ -61,18 +61,34 @@ export function buildFallbackResponse(params: {
   if (allowedAction === 'HINT2') {
     return {
       classification: findings.showsLinearScan ? 'INCORRECT' : 'PARTIAL',
-      misconception: findings.detectedGaps[0] ?? 'Incomplete bound narrowing after the first comparison.',
+      misconception:
+        findings.detectedGaps[0] ?? 'Incomplete bound narrowing after the first comparison.',
       missing_parts: findings.detectedGaps,
-      tutor_message:
-        'After checking the first middle element and seeing it is smaller than 31, update low to mid + 1 and keep high at 8. What is the next middle index, and how does its value compare to 31?',
+      tutor_message: `After checking your first middle element against ${activeCase.target}, discard the half that cannot contain it by updating either low = mid + 1 or high = mid - 1. What is your next middle index?`,
       action: 'HINT2',
       evidence_for_label: '',
       next_step: '',
     };
   }
 
+  if (findings.isConceptQuestion) {
+    return {
+      classification: 'PARTIAL',
+      misconception: '',
+      missing_parts: ['Step-by-step trace on active array'],
+      tutor_message: `In Binary Search, the array must be sorted so each comparison with mid = floor((low + high) / 2) eliminates half the remaining elements (O(log n) time, O(1) space), stopping when found or when low > high. Try applying this to find ${activeCase.target} in [${activeCase.array.join(', ')}]!`,
+      action: 'CLARIFY_OR_HINT1',
+      evidence_for_label: '',
+      next_step: '',
+    };
+  }
+
   // CLARIFY_OR_HINT1
-  if (findings.isMissingEssentialInfo && !params.state.clarificationUsed && params.state.turnsUsed === 0) {
+  if (
+    findings.isMissingEssentialInfo &&
+    !params.state.clarificationUsed &&
+    params.state.turnsUsed === 0
+  ) {
     return {
       classification: 'MISSING_INFO',
       misconception: '',
@@ -85,12 +101,16 @@ export function buildFallbackResponse(params: {
     };
   }
 
+  const maxIdx = Math.max(0, activeCase.array.length - 1);
   return {
     classification: findings.showsLinearScan ? 'INCORRECT' : 'PARTIAL',
-    misconception: findings.detectedGaps[0] ?? 'Missing initial binary search midpoint calculation.',
+    misconception:
+      findings.detectedGaps[0] ?? 'Missing initial binary search midpoint calculation.',
     missing_parts: findings.detectedGaps,
     tutor_message:
-      'Instead of checking elements one by one, start with low = 0 and high = 8. What is the first middle index using Math.floor((low + high) / 2), and how does that element compare to 31?',
+      activeCase.array.length === 0
+        ? `Notice the array is empty, so low = 0 and high = -1 from the start. What does the termination condition low <= high tell us for target ${activeCase.target}?`
+        : `Start with low = 0 and high = ${maxIdx}. What is the first middle index using Math.floor((low + high) / 2), and how does that element compare to ${activeCase.target}?`,
     action: 'CLARIFY_OR_HINT1',
     evidence_for_label: '',
     next_step: '',

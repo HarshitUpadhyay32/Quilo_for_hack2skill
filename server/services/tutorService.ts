@@ -1,4 +1,4 @@
-import { CONCEPT_CARD } from '../../shared/conceptCard.js';
+import { getConceptCardCase } from '../../shared/conceptCard.js';
 import { DEFAULT_EXTENSION_NEXT_STEP } from '../../shared/labels.js';
 import {
   applyTurnTransition,
@@ -74,10 +74,12 @@ export async function processTutorTurn(
     throw new RunCompletedError();
   }
 
+  const activeCase = getConceptCardCase(state.caseId);
   const sanitizedMessage = sanitizeLearnerMessage(input.rawMessage);
   const findings: AnswerCheckFindings = analyzeLearnerAnswer(
     sanitizedMessage,
-    input.showSolution
+    input.showSolution,
+    activeCase.id
   );
 
   const isOffTopicOrInvalid = findings.isEmpty || findings.isInjection || findings.isOffTopic;
@@ -205,7 +207,7 @@ export async function processTutorTurn(
           },
         }
       : {}),
-    ...(nextState.outcome === 'REVEALED' ? { solution: CONCEPT_CARD.referenceTrace } : {}),
+    ...(nextState.outcome === 'REVEALED' ? { solution: activeCase.referenceTrace } : {}),
   };
 
   return {

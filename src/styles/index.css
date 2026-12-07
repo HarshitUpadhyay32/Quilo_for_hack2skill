@@ -711,6 +711,51 @@ body {
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.06);
 }
 
+.case-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.case-chip {
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background-color: #ffffff;
+  color: var(--text-muted-dark);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.case-chip:hover:not(:disabled) {
+  border-color: var(--quilo-violet);
+  color: var(--text-dark);
+}
+
+.case-chip-active {
+  background: linear-gradient(135deg, var(--indigo-deep), var(--quilo-violet));
+  border-color: var(--quilo-violet);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+}
+
+.empty-vault-banner {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--quilo-violet);
+  background: #eef2ff;
+  color: var(--indigo-deep);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
 .problem-header {
   display: flex;
   flex-wrap: wrap;

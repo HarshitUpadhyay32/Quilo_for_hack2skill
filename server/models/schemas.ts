@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import { MAX_HINTS, MAX_MESSAGE_LENGTH, MAX_TURNS } from '../../shared/rules.js';
 
+export const conceptCardCaseIdSchema = z.enum([
+  'primary-31',
+  'first-element',
+  'last-element',
+  'absent-target',
+  'empty-array',
+  'single-element',
+]);
+
 export const tutorRequestSchema = z
   .object({
     stateToken: z.string().min(10).max(4096),
@@ -9,10 +18,16 @@ export const tutorRequestSchema = z
   })
   .strict();
 
-export const newRunRequestSchema = z.object({}).strict().optional();
+export const newRunRequestSchema = z
+  .object({
+    caseId: conceptCardCaseIdSchema.optional(),
+  })
+  .strict()
+  .optional();
 
 export const runStateSchema = z.object({
   runId: z.string().min(1),
+  caseId: conceptCardCaseIdSchema.optional().default('primary-31'),
   turnsUsed: z.number().int().min(0).max(MAX_TURNS),
   hintsGiven: z.number().int().min(0).max(MAX_HINTS),
   clarificationUsed: z.boolean(),

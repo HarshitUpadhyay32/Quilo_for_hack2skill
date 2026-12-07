@@ -1,10 +1,13 @@
-import type { ReferenceStep } from '@shared/types';
+import { getConceptCardCase } from '@shared/conceptCard';
+import type { ConceptCardCaseId, ReferenceStep } from '@shared/types';
 
 interface SolutionTableProps {
   steps: readonly ReferenceStep[];
+  caseId: ConceptCardCaseId;
 }
 
-export default function SolutionTable({ steps }: SolutionTableProps) {
+export default function SolutionTable({ steps, caseId }: SolutionTableProps) {
+  const activeCase = getConceptCardCase(caseId);
   return (
     <section className="card solution-table-wrap" aria-labelledby="solution-heading">
       <h2 id="solution-heading" className="problem-title">
@@ -12,7 +15,7 @@ export default function SolutionTable({ steps }: SolutionTableProps) {
       </h2>
       <table className="solution-table">
         <caption>
-          Binary search steps for target 31 in [3, 8, 12, 17, 23, 31, 38, 42, 56]
+          Binary search steps for target {activeCase.target} in [{activeCase.array.join(', ')}]
         </caption>
         <thead>
           <tr>

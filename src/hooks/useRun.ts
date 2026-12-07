@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AllowedAction,
+  ConceptCardCaseId,
   PublicRunState,
   ReferenceStep,
   SummaryPayload,
@@ -21,6 +22,7 @@ export interface PendingRetry {
 }
 
 const INITIAL_PUBLIC_STATE: PublicRunState = {
+  caseId: 'primary-31',
   turnsUsed: 0,
   maxTurns: 3,
   hintsGiven: 0,
@@ -42,12 +44,12 @@ export function useRun() {
   const [summary, setSummary] = useState<SummaryPayload | null>(null);
   const [solution, setSolution] = useState<readonly ReferenceStep[] | null>(null);
 
-  const initNewRun = useCallback(async () => {
+  const initNewRun = useCallback(async (caseId: ConceptCardCaseId = 'primary-31') => {
     setIsLoading(true);
     setErrorMessage(null);
     setPendingRetry(null);
     try {
-      const data = await startNewRun();
+      const data = await startNewRun(caseId);
       setStateToken(data.stateToken);
       setRunState(data.state);
       setMessages([]);

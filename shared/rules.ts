@@ -1,14 +1,23 @@
 import { assignUnderstandingLabel } from './labels.js';
-import type { AllowedAction, PublicRunState, RunState } from './types.js';
+import type {
+  AllowedAction,
+  ConceptCardCaseId,
+  PublicRunState,
+  RunState,
+} from './types.js';
 
 export const MAX_TURNS = 3;
 export const MAX_HINTS = 2;
 export const MAX_CLARIFICATIONS = 1;
 export const MAX_MESSAGE_LENGTH = 1000;
 
-export function createInitialRunState(runId: string): RunState {
+export function createInitialRunState(
+  runId: string,
+  caseId: ConceptCardCaseId = 'primary-31'
+): RunState {
   return {
     runId,
+    caseId,
     turnsUsed: 0,
     hintsGiven: 0,
     clarificationUsed: false,
@@ -22,6 +31,7 @@ export function createInitialRunState(runId: string): RunState {
 
 export function toPublicRunState(state: RunState): PublicRunState {
   return {
+    caseId: state.caseId ?? 'primary-31',
     turnsUsed: state.turnsUsed,
     maxTurns: MAX_TURNS,
     hintsGiven: state.hintsGiven,

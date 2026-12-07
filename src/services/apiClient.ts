@@ -1,4 +1,9 @@
-import type { ApiErrorBody, NewRunApiResponse, TutorApiResponse } from '@shared/types';
+import type {
+  ApiErrorBody,
+  ConceptCardCaseId,
+  NewRunApiResponse,
+  TutorApiResponse,
+} from '@shared/types';
 
 export class ApiClientError extends Error {
   readonly status: number;
@@ -25,13 +30,15 @@ async function parseErrorResponse(res: Response): Promise<ApiClientError> {
   }
 }
 
-export async function startNewRun(): Promise<NewRunApiResponse> {
+export async function startNewRun(
+  caseId: ConceptCardCaseId = 'primary-31'
+): Promise<NewRunApiResponse> {
   let res: Response;
   try {
     res = await fetch('/api/new-run', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
+      body: JSON.stringify({ caseId }),
     });
   } catch {
     throw new ApiClientError('Network error while starting a new run.', 0, 'NETWORK_ERROR', true);

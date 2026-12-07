@@ -22,8 +22,28 @@ export type Classification =
 
 export type RunOutcome = 'IN_PROGRESS' | 'SOLVED' | 'REVEALED';
 
+export type ConceptCardCaseId =
+  | 'primary-31'
+  | 'first-element'
+  | 'last-element'
+  | 'absent-target'
+  | 'empty-array'
+  | 'single-element';
+
+export interface ConceptCardCase {
+  id: ConceptCardCaseId;
+  label: string;
+  array: readonly number[];
+  target: number;
+  finalIndex: number;
+  midsInspectedCount: number;
+  midSequence: readonly number[];
+  referenceTrace: readonly ReferenceStep[];
+}
+
 export interface RunState {
   runId: string;
+  caseId?: ConceptCardCaseId;
   turnsUsed: number;
   hintsGiven: number;
   clarificationUsed: boolean;
@@ -35,6 +55,7 @@ export interface RunState {
 }
 
 export interface PublicRunState {
+  caseId: ConceptCardCaseId;
   turnsUsed: number;
   maxTurns: number;
   hintsGiven: number;

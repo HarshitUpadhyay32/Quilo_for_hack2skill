@@ -13,9 +13,12 @@ export function handleNewRun(
   res: VercelResponse,
   ctx: GatewayContext
 ): void {
-  validateJsonBody(req, newRunRequestSchema);
+  const body = validateJsonBody(req, newRunRequestSchema);
 
-  const initialState = createInitialRunState(crypto.randomUUID());
+  const initialState = createInitialRunState(
+    crypto.randomUUID(),
+    body?.caseId ?? 'primary-31'
+  );
   const stateToken = signStateToken(initialState, ctx.env.STATE_SIGNING_SECRET);
 
   logger.info('new_run', {

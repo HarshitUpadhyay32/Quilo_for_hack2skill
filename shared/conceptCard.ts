@@ -1,12 +1,13 @@
-import type { ReferenceStep } from './types.js';
+import type { ConceptCardCase, ConceptCardCaseId } from './types.js';
 
-export const CONCEPT_CARD = {
-  topic: 'Binary Search',
-  array: [3, 8, 12, 17, 23, 31, 38, 42, 56] as const,
+const PRIMARY_CASE: ConceptCardCase = {
+  id: 'primary-31',
+  label: 'Primary: Target 31',
+  array: [3, 8, 12, 17, 23, 31, 38, 42, 56],
   target: 31,
   finalIndex: 5,
   midsInspectedCount: 3,
-  midSequence: [4, 6, 5] as const,
+  midSequence: [4, 6, 5],
   referenceTrace: [
     {
       iteration: 1,
@@ -35,14 +36,187 @@ export const CONCEPT_CARD = {
       comparison: '31 === 31',
       update: 'found at index 5',
     },
-  ] as readonly ReferenceStep[],
+  ],
+};
+
+export const CONCEPT_CARD_CASES: readonly ConceptCardCase[] = [
+  PRIMARY_CASE,
+  {
+    id: 'first-element',
+    label: 'First Element (2)',
+    array: [2, 5, 9, 14, 18, 21, 27],
+    target: 2,
+    finalIndex: 0,
+    midsInspectedCount: 3,
+    midSequence: [3, 1, 0],
+    referenceTrace: [
+      {
+        iteration: 1,
+        low: 0,
+        high: 6,
+        mid: 3,
+        value: 14,
+        comparison: '14 > 2',
+        update: 'high = 2',
+      },
+      {
+        iteration: 2,
+        low: 0,
+        high: 2,
+        mid: 1,
+        value: 5,
+        comparison: '5 > 2',
+        update: 'high = 0',
+      },
+      {
+        iteration: 3,
+        low: 0,
+        high: 0,
+        mid: 0,
+        value: 2,
+        comparison: '2 === 2',
+        update: 'found at index 0',
+      },
+    ],
+  },
+  {
+    id: 'last-element',
+    label: 'Last Element (27)',
+    array: [2, 5, 9, 14, 18, 21, 27],
+    target: 27,
+    finalIndex: 6,
+    midsInspectedCount: 3,
+    midSequence: [3, 5, 6],
+    referenceTrace: [
+      {
+        iteration: 1,
+        low: 0,
+        high: 6,
+        mid: 3,
+        value: 14,
+        comparison: '14 < 27',
+        update: 'low = 4',
+      },
+      {
+        iteration: 2,
+        low: 4,
+        high: 6,
+        mid: 5,
+        value: 21,
+        comparison: '21 < 27',
+        update: 'low = 6',
+      },
+      {
+        iteration: 3,
+        low: 6,
+        high: 6,
+        mid: 6,
+        value: 27,
+        comparison: '27 === 27',
+        update: 'found at index 6',
+      },
+    ],
+  },
+  {
+    id: 'absent-target',
+    label: 'Absent Target (6)',
+    array: [1, 4, 7, 10, 13],
+    target: 6,
+    finalIndex: -1,
+    midsInspectedCount: 2,
+    midSequence: [2, 0, 1],
+    referenceTrace: [
+      {
+        iteration: 1,
+        low: 0,
+        high: 4,
+        mid: 2,
+        value: 7,
+        comparison: '7 > 6',
+        update: 'high = 1',
+      },
+      {
+        iteration: 2,
+        low: 0,
+        high: 1,
+        mid: 0,
+        value: 1,
+        comparison: '1 < 6',
+        update: 'low = 1',
+      },
+      {
+        iteration: 3,
+        low: 1,
+        high: 1,
+        mid: 1,
+        value: 4,
+        comparison: '4 < 6',
+        update: 'low = 2 (low > high, return -1)',
+      },
+    ],
+  },
+  {
+    id: 'single-element',
+    label: 'Single Element (8)',
+    array: [8],
+    target: 8,
+    finalIndex: 0,
+    midsInspectedCount: 1,
+    midSequence: [0],
+    referenceTrace: [
+      {
+        iteration: 1,
+        low: 0,
+        high: 0,
+        mid: 0,
+        value: 8,
+        comparison: '8 === 8',
+        update: 'found at index 0',
+      },
+    ],
+  },
+  {
+    id: 'empty-array',
+    label: 'Empty Array (9)',
+    array: [],
+    target: 9,
+    finalIndex: -1,
+    midsInspectedCount: 0,
+    midSequence: [],
+    referenceTrace: [
+      {
+        iteration: 1,
+        low: 0,
+        high: -1,
+        mid: -1,
+        value: -1,
+        comparison: 'low > high immediately',
+        update: 'not present, return -1',
+      },
+    ],
+  },
+];
+
+export function getConceptCardCase(caseId?: ConceptCardCaseId): ConceptCardCase {
+  const found = CONCEPT_CARD_CASES.find((c) => c.id === caseId);
+  return found ?? PRIMARY_CASE;
+}
+
+export const CONCEPT_CARD = {
+  topic: 'Binary Search',
+  array: [3, 8, 12, 17, 23, 31, 38, 42, 56] as const,
+  target: 31,
+  finalIndex: 5,
+  midsInspectedCount: 3,
+  midSequence: [4, 6, 5] as const,
+  referenceTrace: PRIMARY_CASE.referenceTrace,
   learningNotes: [
     'Binary search operates on a sorted array by maintaining inclusive bounds low and high (initially 0 and length - 1).',
     'Each step computes mid = Math.floor((low + high) / 2) and compares array[mid] with the target.',
     'If array[mid] === target, the target is found at mid.',
     'If array[mid] < target, discard the left half by setting low = mid + 1.',
     'If array[mid] > target, discard the right half by setting high = mid - 1.',
-    'Repeat while low <= high. If low > high, the target is not present.',
+    'Repeat while low <= high. If low > high, the target is not present (return -1).',
     'Time complexity is O(log n) and iterative auxiliary space is O(1). Assumes sorted ascending distinct elements.',
   ] as const,
   evaluationCheckpoints: [

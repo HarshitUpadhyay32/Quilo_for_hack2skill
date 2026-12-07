@@ -40,6 +40,17 @@ describe('App UI integration', () => {
       expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
     });
 
+    // Switching Concept Card case triggers startNewRun with that caseId
+    fireEvent.click(screen.getByRole('button', { name: 'Absent Target (6)' }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        '/api/new-run',
+        expect.objectContaining({
+          body: JSON.stringify({ caseId: 'absent-target' }),
+        })
+      );
+    });
+
     vi.unstubAllGlobals();
   });
 });
