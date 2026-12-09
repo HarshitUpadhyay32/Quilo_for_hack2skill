@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react';
 import { AmbientGrid3D } from '@src/components/AmbientGrid3D';
 import { ChatLog } from '@src/components/ChatLog';
 import { Composer } from '@src/components/Composer';
@@ -8,18 +8,20 @@ import { ProblemCard } from '@src/components/ProblemCard';
 import { QuiloBot3D } from '@src/components/QuiloBot3D';
 import { StatusBar } from '@src/components/StatusBar';
 import { useRun } from '@src/hooks/useRun';
+import {
+  applyRouteSeo,
+  resolveRouteFromPathname,
+  type PageId,
+} from '@src/utils/seo';
 
 const SummaryCard = lazy(() => import('@src/components/SummaryCard'));
 const SolutionTable = lazy(() => import('@src/components/SolutionTable'));
 
-type PageId = 'tutor' | 'guide' | 'how-it-works';
-
-function readPageFromLocation(): PageId {
-  if (typeof window === 'undefined') return 'tutor';
-  const path = window.location.pathname.toLowerCase();
-  if (path === '/guide') return 'guide';
-  if (path === '/how-it-works') return 'how-it-works';
-  return 'tutor';
+function readRouteFromWindow() {
+  if (typeof window === 'undefined') {
+    return { page: 'tutor' as PageId, isKnownRoute: true };
+  }
+  return resolveRouteFromPathname(window.location.pathname);
 }
 
 export function App() {
@@ -39,20 +41,40 @@ export function App() {
   } = useRun();
 
   const [draft, setDraft] = useState('');
-  const [activePage, setActivePage] = useState<PageId>(readPageFromLocation);
+  const [routeState, setRouteState] = useState(readRouteFromWindow);
+  const activePage = routeState.page;
 
   useEffect(() => {
-    const onPopState = () => setActivePage(readPageFromLocation());
+    const onPopState = () => setRouteState(readRouteFromWindow());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  useEffect(() => {
+    applyRouteSeo(routeState.page, routeState.isKnownRoute);
+  }, [routeState.page, routeState.isKnownRoute]);
+
   const navigateTo = (page: PageId) => {
-    setActivePage(page);
+    setRouteState({ page, isKnownRoute: true });
     const targetPath = page === 'tutor' ? '/' : `/${page}`;
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
+  };
+
+  const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, page: PageId) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    navigateTo(page);
   };
 
   const inputDisabled = isLoading || runState.completed || !hasToken;
@@ -90,40 +112,43 @@ export function App() {
                   <img
                     src="/quilo-logo.png"
                     alt="QUILO — Teach, Don't Tell"
+                    width={120}
+                    height={80}
                     className="brand-logo"
                   />
+                  <span className="sr-only"> — Socratic Binary Search AI Tutor</span>
                 </h1>
                 <p className="app-subtitle">Your AI Companion &amp; Tutor — Binary Search</p>
               </div>
 
               <div className="header-controls">
                 <nav className="page-tabs" aria-label="Primary pages">
-                  <button
-                    type="button"
+                  <a
+                    href="/"
                     className={`page-tab ${activePage === 'tutor' ? 'page-tab-active' : ''}`}
                     aria-current={activePage === 'tutor' ? 'page' : undefined}
-                    onClick={() => navigateTo('tutor')}
+                    onClick={(event) => handleNavClick(event, 'tutor')}
                   >
                     Tutor
-                  </button>
-                  <button
-                    type="button"
+                  </a>
+                  <a
+                    href="/guide"
                     className={`page-tab ${activePage === 'guide' ? 'page-tab-active' : ''}`}
                     aria-current={activePage === 'guide' ? 'page' : undefined}
-                    onClick={() => navigateTo('guide')}
+                    onClick={(event) => handleNavClick(event, 'guide')}
                   >
                     Concept Guide
-                  </button>
-                  <button
-                    type="button"
+                  </a>
+                  <a
+                    href="/how-it-works"
                     className={`page-tab ${
                       activePage === 'how-it-works' ? 'page-tab-active' : ''
                     }`}
                     aria-current={activePage === 'how-it-works' ? 'page' : undefined}
-                    onClick={() => navigateTo('how-it-works')}
+                    onClick={(event) => handleNavClick(event, 'how-it-works')}
                   >
                     How It Works
-                  </button>
+                  </a>
                 </nav>
 
                 <StatusBar state={runState} />
@@ -353,6 +378,7 @@ export function App() {
         </div>
 
         <aside className="bento-side-col" aria-label="3D AI Tutor and Concept Card guide">
+          <h2 className="sr-only">Binary Search Reference Guide</h2>
           <QuiloBot3D
             runState={runState}
             isLoading={isLoading}
@@ -408,24 +434,24 @@ export function App() {
             Q
           </div>
           <div className="rail-actions">
-            <button
-              type="button"
+            <a
+              href="/"
               className="rail-btn"
-              onClick={() => navigateTo('tutor')}
+              onClick={(event) => handleNavClick(event, 'tutor')}
               title="Tutor Page"
               aria-label="Go to Tutor Page"
             >
               T
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/guide"
               className="rail-btn"
-              onClick={() => navigateTo('guide')}
+              onClick={(event) => handleNavClick(event, 'guide')}
               title="Concept Guide Page"
               aria-label="Go to Concept Guide Page"
             >
               G
-            </button>
+            </a>
             <button
               type="button"
               className="rail-btn"

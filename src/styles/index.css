@@ -285,8 +285,22 @@ body {
   border: 1px solid var(--border-light);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .page-tab {
-  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
   border: none;
@@ -295,6 +309,7 @@ body {
   font: inherit;
   font-size: 0.84rem;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
 }
@@ -303,7 +318,8 @@ body {
   color: var(--text-dark);
 }
 
-.page-tab-active {
+.page-tab-active,
+.page-tab-active:hover {
   background: linear-gradient(135deg, var(--indigo-deep), var(--quilo-violet));
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
@@ -1365,6 +1381,7 @@ body {
   font-weight: 800;
   font-size: 0.85rem;
   cursor: pointer;
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://quilo-4-hack2skill.vercel.app/sitemap.xml

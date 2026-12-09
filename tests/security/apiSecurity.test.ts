@@ -89,6 +89,7 @@ describe('Security & API gateway checks', () => {
     await healthHandler(createMockReq({ method: 'GET' }), res);
     expect(data.statusCode).toBe(200);
     expect(data.headers['cache-control']).toBe('no-store');
+    expect(data.headers['x-robots-tag']).toBe('noindex, nofollow');
     expect(data.headers['x-content-type-options']).toBe('nosniff');
     expect(data.headers['x-frame-options']).toBe('DENY');
     expect(data.headers['referrer-policy']).toBe('no-referrer');

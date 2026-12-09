@@ -1,0 +1,17 @@
+{
+  "name": "QUILO — Teach, Don't Tell",
+  "short_name": "QUILO",
+  "description": "Socratic Binary Search AI learning companion with progressive hints and an interactive 3D array scratchpad.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef2fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/quilo-logo.png",
+      "sizes": "1024x682",
+      "type": "image/png"
+    }
+  ]
+}
